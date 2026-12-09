@@ -191,9 +191,10 @@ services:
       STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
       STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
       STRIPE_SIGNING_KEY: "${STRIPE_SIGNING_KEY:-}"
-      # During a free trial everything is usable, and what costs money per use
-      # (connecting X, Seedance video, clipping, AI Copilot) spends the trial's
-      # credits. "true" holds those back until the first payment instead.
+      # During a free trial everything works: posting to X, AI images and
+      # videos and the AI Copilot are paid from the workspace's credits, and
+      # clipping uses the plan's minutes. "true" holds back connecting X,
+      # Seedance video, clipping and the AI Copilot until the first payment.
       # Only matters with Stripe billing. Unset is off.
       TRIAL_FEATURE_LOCKS: "${TRIAL_FEATURE_LOCKS:-}"
 
