@@ -65,6 +65,11 @@ services:
       # === Social Media API Settings
       X_API_KEY: "${X_API_KEY:-}"
       X_API_SECRET: "${X_API_SECRET:-}"
+      # Optional. Your X app's OAuth 2.0 client ID and secret. With both set,
+      # X connects with OAuth 2.0, and channels connected with the keys above
+      # move over on their own. Leave blank to keep OAuth 1.0a.
+      X_CLIENT_ID: "${X_CLIENT_ID:-}"
+      X_CLIENT_SECRET: "${X_CLIENT_SECRET:-}"
       X_URL: "${X_URL:-}"
       LINKEDIN_CLIENT_ID: "${LINKEDIN_CLIENT_ID:-}"
       LINKEDIN_CLIENT_SECRET: "${LINKEDIN_CLIENT_SECRET:-}"
@@ -121,7 +126,7 @@ services:
       MIGRATE_PROVIDERS: "${MIGRATE_PROVIDERS:-}"
 
       # === Email
-      # EMAIL_PROVIDER must be "resend" or "nodemailer". Any other value,
+      # EMAIL_PROVIDER must be "resend", "ses" or "nodemailer". Any other value,
       # including blank, selects a no-op provider that sends nothing.
       EMAIL_PROVIDER: "${EMAIL_PROVIDER:-}"
       EMAIL_FROM_ADDRESS: "${EMAIL_FROM_ADDRESS:-}"
@@ -203,6 +208,8 @@ services:
       DUB_API_ENDPOINT: "${DUB_API_ENDPOINT:-}"
       DUB_SHORT_LINK_DOMAIN: "${DUB_SHORT_LINK_DOMAIN:-}"
       SHORT_IO_SECRET_KEY: "${SHORT_IO_SECRET_KEY:-}"
+      # Your own Short.io domain; blank uses short.io
+      SHORT_IO_SHORT_LINK_DOMAIN: "${SHORT_IO_SHORT_LINK_DOMAIN:-}"
       KUTT_API_KEY: "${KUTT_API_KEY:-}"
       KUTT_API_ENDPOINT: "${KUTT_API_ENDPOINT:-}"
       KUTT_SHORT_LINK_DOMAIN: "${KUTT_SHORT_LINK_DOMAIN:-}"
