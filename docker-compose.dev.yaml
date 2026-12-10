@@ -1,6 +1,8 @@
 # Do **not** use this yml for production. It is not up-to-date.
 # For self-hosting use docker-compose.yaml in this repo; see https://docs.postqueen.ai/installation/docker-compose
 # This is only for the dev environment
+# Every port listens on this machine only: the passwords below are public, and
+# Redis, Temporal and its UI ask for none.
 
 services:
   postqueen-postgres:
@@ -16,7 +18,7 @@ services:
     volumes:
       - postgres-volume:/var/lib/postgresql/data
     ports:
-      - 5432:5432
+      - "127.0.0.1:5432:5432"
     networks:
       - postqueen-network
   postqueen-redis:
@@ -25,7 +27,7 @@ services:
     container_name: postqueen-redis
     restart: always
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"
     networks:
       - postqueen-network
   postqueen-pg-admin:
@@ -34,7 +36,7 @@ services:
     container_name: postqueen-pg-admin
     restart: always
     ports:
-      - 8081:80
+      - "127.0.0.1:8081:80"
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -47,7 +49,7 @@ services:
     links:
       - postqueen-redis
     ports:
-      - '5540:5540'
+      - '127.0.0.1:5540:5540'
     volumes:
       - redisinsight:/data
     networks:
@@ -103,7 +105,7 @@ services:
     container_name: temporal
     restart: always
     ports:
-      - "7233:7233"
+      - "127.0.0.1:7233:7233"
     image: temporalio/auto-setup:1.28.1
     depends_on:
       temporal-postgresql:
@@ -161,7 +163,7 @@ services:
     networks:
       - temporal-network
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       temporal:
         condition: service_healthy

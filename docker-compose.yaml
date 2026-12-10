@@ -3,6 +3,10 @@ services:
     image: ghcr.io/gkhankinay/postqueen-app:latest
     container_name: postqueen
     restart: always
+    # From app v3.6.184, docker stop lets the container finish a publish or an
+    # upload in progress, about 40 s at most. Docker's default of 10 s would
+    # cut that short.
+    stop_grace_period: 60s
     # Sibling `.env` is optional. Compose v2.24+ skips a missing file
     # (`required: false`); listed keys also interpolate from `.env` / `--env-file`
     # via ${VAR:-default} below, so a value there reaches the container even
@@ -45,13 +49,13 @@ services:
       # === Cloudflare (R2) Settings
       # STORAGE_PROVIDER: 'cloudflare'
       # The bucket's public base URL (r2.dev or a custom domain), not the S3
-      # API endpoint — it is served to browsers and social platforms unsigned.
+      # API endpoint: it is served to browsers and social platforms unsigned.
       # Only for jurisdiction-restricted buckets ('eu'); such a bucket is
       # invisible on the account-wide endpoint. Blank for a normal bucket.
       # Upload through the backend rather than from the browser to the bucket.
       # Slower and uses server bandwidth, but immune to anything that rewrites
       # the request in transit (privacy extensions, proxies) and invalidates the
-      # presigned signature — which R2 rejects as a bare 403 that the browser
+      # presigned signature, which R2 rejects as a bare 403 that the browser
       # then reports as a CORS error.
       CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:-}"
       CLOUDFLARE_ACCESS_KEY: "${CLOUDFLARE_ACCESS_KEY:-}"
@@ -127,7 +131,9 @@ services:
 
       # === Email
       # EMAIL_PROVIDER must be "resend", "ses" or "nodemailer". Any other value,
-      # including blank, selects a no-op provider that sends nothing.
+      # including blank, selects a no-op provider that sends nothing. "ses"
+      # reads SES_REGION, plus SES_ACCESS_KEY and SES_SECRET_ACCESS_KEY or else
+      # the default AWS credential chain: put them in `.env`.
       EMAIL_PROVIDER: "${EMAIL_PROVIDER:-}"
       EMAIL_FROM_ADDRESS: "${EMAIL_FROM_ADDRESS:-}"
       EMAIL_FROM_NAME: "${EMAIL_FROM_NAME:-}"
@@ -156,6 +162,14 @@ services:
       GUARD_REGISTER_IP: "${GUARD_REGISTER_IP:-}"
       GUARD_FORGOT_EMAIL: "${GUARD_FORGOT_EMAIL:-}"
       GUARD_FORGOT_IP: "${GUARD_FORGOT_IP:-}"
+      GUARD_RESEND_ACTIVATION_EMAIL: "${GUARD_RESEND_ACTIVATION_EMAIL:-}"
+      GUARD_RESEND_ACTIVATION_IP: "${GUARD_RESEND_ACTIVATION_IP:-}"
+      GUARD_PASSWORD_CHANGE_EMAIL: "${GUARD_PASSWORD_CHANGE_EMAIL:-}"
+      GUARD_PASSWORD_CHANGE_IP: "${GUARD_PASSWORD_CHANGE_IP:-}"
+      GUARD_EMAIL_CHANGE_EMAIL: "${GUARD_EMAIL_CHANGE_EMAIL:-}"
+      GUARD_EMAIL_CHANGE_IP: "${GUARD_EMAIL_CHANGE_IP:-}"
+      GUARD_IDENTITY_LINK_EMAIL: "${GUARD_IDENTITY_LINK_EMAIL:-}"
+      GUARD_IDENTITY_LINK_IP: "${GUARD_IDENTITY_LINK_IP:-}"
 
       # === Chrome extension (Skool cookie connect)
       EXTENSION_ID: "${EXTENSION_ID:-}"
@@ -185,6 +199,16 @@ services:
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       NEXT_PUBLIC_POLOTNO: "${NEXT_PUBLIC_POLOTNO:-}"
       API_LIMIT: ${API_LIMIT:-30}
+      # Posts the MCP schedule tool may create per hour per workspace; blank
+      # is 300 and "0" removes the cap.
+      MCP_POST_LIMIT: "${MCP_POST_LIMIT:-}"
+      # Sign-ups of MCP clients (POST /oauth/register) per address per hour;
+      # blank is 60.
+      OAUTH_REGISTER_LIMIT: "${OAUTH_REGISTER_LIMIT:-}"
+      # Comma-separated domains that MCP clients registering themselves may
+      # use in an https redirect, such as "claude.ai,claude.com". Blank lets
+      # any client register. Local and app-scheme redirects are always taken.
+      DCR_VERIFIED_DOMAINS: "${DCR_VERIFIED_DOMAINS:-}"
       LEGAL_URL: "${LEGAL_URL:-}"
       SUPPORT_EMAIL: "${SUPPORT_EMAIL:-}"
       REPOSITORY_URL: "${REPOSITORY_URL:-}"
@@ -202,6 +226,10 @@ services:
       # Seedance video, clipping and the AI Copilot until the first payment.
       # Only matters with Stripe billing. Unset is off.
       TRIAL_FEATURE_LOCKS: "${TRIAL_FEATURE_LOCKS:-}"
+      # Subscriptions this install had before it ran app v3.6.160 keep their
+      # older credit list until this ISO date, 2027-01-15 when blank; from then
+      # every plan uses the current one. Only matters with Stripe billing.
+      ONE_TARIFF_FROM: "${ONE_TARIFF_FROM:-}"
 
       # === Short Link Service Settings (Optional - leave blank if unused)
       DUB_TOKEN: "${DUB_TOKEN:-}"
