@@ -146,7 +146,7 @@ docker compose pull
 docker compose up -d
 ```
 
-The compose file follows `latest`. To stay on one release, change the image to a version tag such as `ghcr.io/gkhankinay/postqueen-app:v3.6.183`. Versions are listed under the app's [releases](https://github.com/GkhanKINAY/postqueen-app/releases).
+The compose file follows `latest`. To stay on one release, change the image to a version tag such as `ghcr.io/gkhankinay/postqueen-app:v3.6.197`. Versions are listed under the app's [releases](https://github.com/GkhanKINAY/postqueen-app/releases).
 
 Leave the Temporal images as they are when you upgrade the app. Temporal moves one minor version at a time, with a schema update for each, and the `temporalio/auto-setup` image this file uses is published only up to 1.29.
 
@@ -156,6 +156,8 @@ Some app releases change stored data in a way older images cannot read. Once you
 - `v3.6.102`: channel tokens are stored encrypted. To go below it, first add `ENCRYPT_INTEGRATION_TOKENS=false` to `.env` and recreate the app container on the image you run now. Wait for `Decrypted N stored channel token row(s)` in `docker compose logs postqueen`, and only then change the image.
 - `v3.6.109`: the post workflow `v1.0.12` starts here. Never go below it while posts are scheduled.
 - `v3.6.186`, only once you set `X_CLIENT_ID` and `X_CLIENT_SECRET`: at start, X channels move to OAuth 2.0 tokens, which older images cannot use. Below it, every X channel has to be connected again.
+
+If you go back below `v3.6.195`, end the token renewal sweep afterwards, because older images do not know it: `docker compose exec temporal-admin-tools temporal workflow terminate -w refresh-token-sweep-v1 --reason "rolled back"`. Threads and Instagram (without Facebook) channels then renew again once you upgrade, or when you reconnect them.
 
 On `db push` (`PRISMA_MIGRATE` unset, the default here), an older image also drops, when it starts, the tables and columns that only newer releases have, with their data.
 
